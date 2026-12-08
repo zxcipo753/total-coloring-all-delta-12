@@ -1,0 +1,954 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,hmargin=1in,top=.88in,bottom=.88in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,needspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Total colouring of graphs of large maximum degree with twelve extra colours},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={Graph theory. 2020 Mathematics Subject Classification: 05C15, 05D40},
+  pdfkeywords={total colouring, maximum degree, probabilistic method, random permutations}}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\allowbreak#1}}
+\title{Total colouring of graphs of large maximum degree\\with twelve extra colours}
+\author{Qian Peng\thanks{Corresponding author.
+  \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}.
+  ORCID \href{https://orcid.org/0009-0009-2486-2485}{0009-0009-2486-2485}.}
+  \qquad Peiwei Wu\thanks{ORCID \href{https://orcid.org/0009-0008-3096-1669}{0009-0008-3096-1669}.}}
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Every finite simple graph of sufficiently large maximum degree $\Delta$ admits a
+total colouring with $\Delta+12$ colours, or $\Delta+11$ if the graph is Class~1.
+Given any proper edge colouring from a palette of $\Delta+1$ colours, we construct a proper
+vertex colouring from the same palette such that at most ten neighbours of any vertex
+take the colour of their edge to it. We colour the sparse vertices first.
+Exchangeability within palette bins gives a Poisson upper-tail estimate for their
+combined contributions, and the remaining allowance at each vertex determines the
+constraints on the dense blocks.
+For the XOR edge colouring of $K_{2^m}$, $m\ge2$, we give a vertex assignment and
+an optimal $(\Delta+2)$-total colouring that repairs its $2^m-1$ initial conflict
+edges. In even dimension exactly one previously conflict-free edge must also change
+for this assignment. In odd dimension at most 465 such edges change, all within
+a subspace of at most 32 vertices.
+\end{abstract}
+
+\section{Total colouring and incoming conflicts}\label{sec:reduction}
+In a total colouring, adjacent vertices, adjacent edges, and an edge and either endpoint
+must receive different colours. Write $\chi''(G)$ for the minimum number of colours.
+A vertex of degree $\Delta$ and its incident edges require $\Delta+1$ colours.
+The total colouring conjecture of Behzad and Vizing~\cite{Beh,Viz} asks whether
+$\Delta+2$ always suffice for a finite simple graph. For sufficiently large $\Delta$,
+Hind, Molloy and Reed~\cite{HMR} gave a polynomial-time algorithm using at most
+$\Delta+8(\log\Delta)^8$ colours. Molloy and Reed~\cite[Theorem~1.1]{MR}
+proved that an absolute additive constant suffices, with the explicit bound
+$\Delta+10^{26}$ in this range.
+
+\begin{theorem}\label{thm:main}
+There is an absolute integer $\Delta_0$ such that every finite simple graph $G$
+of maximum degree $\Delta\ge\Delta_0$ satisfies $\chi''(G)\le\Delta+12$.
+If $G$ has a proper $\Delta$-edge colouring, then $\chi''(G)\le\Delta+11$.
+\end{theorem}
+
+The construction applies to every prescribed proper edge colouring $\phi$ from a
+palette $P$ of $\Delta+1$ colours. It gives a proper vertex colouring $f$ from
+$P$ such that
+\[
+  \bigl|\{v\in N(w):f(v)=\phi(vw)\}\bigr|\le10
+  \qquad\text{for every }w\in V(G).
+\]
+We call such a vertex $v$ a \emph{sender} and $w$ its \emph{head}. The bound
+is uniform in the order of $G$.
+
+\Needspace{6\baselineskip}
+Our earlier $\Delta+93$ construction~\cite{PW} filled the dense blocks before
+completing the sparse vertices. Each priority round allowed one additional sender
+per head, and the bound on the unfinished neighbourhoods first fell below the
+terminal list threshold after round~80. Here we colour the sparse vertices first
+and give each one a palette bin for all its proposals. The seed labels at a head
+are distinct, so exchangeability within bins and independence across bins give a
+single limiting $\Pois(1)$ upper-tail bound for the entire provisional load.
+
+The local parameter in this comparison is the fraction of a head's neighbours
+that are sparse. Its complement bounds the number of potential dense senders.
+We exploit this relation when choosing the block permutations. For example, a head
+with five provisional sends can reserve one more for sparse repair and still
+accept four dense sends. A head with nine provisional sends reserves its last
+place for repair. Section~\ref{sec:dense} bounds the cost of imposing all these
+allowances simultaneously.
+
+Section~\ref{sec:xor} also treats the fixed XOR seed on an even clique of
+order $2^m$. For the vertex assignment given there, $2^m-1$ edges initially
+conflict with an endpoint. Beyond these necessary changes, one further edge
+is necessary and sufficient in even dimension with the assignment fixed.
+In odd dimension the construction changes at most 465 previously conflict-free
+edges, all in a subspace of order at most 32.
+
+Write $d=\Delta$. All terminating decimals below are exact, and all logarithms are
+natural. Asymptotic estimates are uniform in $G$, its order and its seed as
+$d\to\infty$. The number of time intervals and all other proof parameters are
+absolute. The degree threshold is implicit.
+
+\subsection{Reduction to a prescribed edge colouring}
+
+Write $N(v)$ and $N[v]$ for the open and closed neighbourhoods, $d_A(v)=|N(v)\cap A|$, and
+$\partial A$ for the set of edges with exactly one end in $A$. Put $q=d+1$ and let $P$ have
+size $q$. It suffices to work with a $d$-regular graph. Double the graph and join corresponding
+vertices of degree below $d$, repeating at most $d$ times. This preserves simplicity and the
+original induced copy. A specified proper edge colouring extends through each doubling by using
+the same colouring on the two copies and any missing colour on each new matching edge.
+If the prescribed seed uses only $d$ colours, each new edge can use a colour from those same
+$d$, since both its endpoints had degree less than $d$ before the doubling.
+
+When the seed is unspecified, Vizing's edge-colouring theorem supplies one. We recall its fan
+argument. Induct on the number of coloured edges by extending a colouring with one edge $vy_0$
+blank. Fix a missing colour $a$ at $v$. At successive $y_i$ choose a missing colour $b_i$. If
+$a$ is missing at $y_i$, shift the colours of $vy_1,\ldots,vy_i$ one edge towards the blank and
+use $a$ at the end. If $b_i$ is missing at $v$, the same shift ends with $b_i$. Otherwise
+follow the edge of colour $b_i$ at $v$ to $y_{i+1}$. At the first repeat $b_i=b_j$, $j<i$, the
+vertices through $y_i$ are distinct. The alternating $a,b_i$ component of $v$ is a path ending
+at $v$ and contains at most one of $y_j,y_i$, both missing $b_i$. If $y_j$ is off this path,
+switch its component, shift through $y_j$ and use $a$. Otherwise switch at $y_i$ and shift
+through $y_i$. In the latter shift the earlier use of $b_j$ at $y_j$ remains valid because its
+component was untouched. All other earlier missing colours needed for the shift are different
+from the switched colours. This completes the induction.
+
+A vertex $v$ taking colour $c$ sends to $h(v,c)=w$ if $\phi(vw)=c$, and sends
+nowhere if $c$ is missing. Proper vertex colours preclude opposite sends on one edge.
+With incoming load at most $k$, the conflict graph has maximum degree at most $k+1$.
+Each component has at most as many edges as vertices, since every vertex sends at
+most once. It is therefore a tree or is unicyclic. For $k\ge2$, use $k+1$ fresh colours.
+In a tree, colour outwards from the root. In a unicyclic component, colour the cycle
+with at most three colours and extend outwards. At a cycle vertex there are at most
+$k-1$ child edges, and at a vertex with a parent edge there are at most $k$.
+Recolouring the conflict edges in this way gives a total colouring with $q+k+1$ colours.
+
+\subsection{Probability estimates and the local lemma}
+
+\begin{itemize}
+\item If $0\le X_i\le H$ are independent and $\sum\mathbb E X_i\le M$, then for $s>M$,
+  \[
+\Pr(\sum X_i\ge s)\le(eM/s)^{s/H}.
+\]
+  Use convexity on $[0,1]$ to bound $\mathbb E e^{tX_i/H}$ by $\exp((e^t-1)\mathbb E X_i/H)$,
+then take $t=\log(s/M)$. The case $M=0$ is immediate. The same calculation with $e^t-1-t\le
+t^2$ for $|t|\le1$ gives a two-sided deviation bound $2\exp[-\min(s^2/(4HM),s/(2H))]$ about the
+mean, by optimizing the centred exponential moment. A zero variance or zero mean can be treated
+directly.
+\item For a function of independent coordinates whose oscillations are at most $H_i$, its
+deviation by $s$ from its mean has probability at most $2\exp(-2s^2/\sum H_i^2)$. To see this,
+expose the coordinates successively. Each conditional difference has range of length at most
+$H_i$ by coupling the unrevealed coordinates. A centred variable of range length $H$ has log
+moment-generating function at most $t^2H^2/8$. Its second derivative is a variance under
+exponential tilting, bounded by $H^2/4$ by centering at the midpoint. Integration twice and
+Markov's inequality prove the assertion. We also use the following variance-sensitive version
+for sequential exposures. If the centred differences have magnitude at most $H$ and the sum of
+their conditional variances is bounded by $V$, the tail is at most
+$2\exp[-\min(s^2/(4V),s/(2H))]$. Use $e^x\le1+x+x^2$ for $|x|\le1$, iterate conditional
+expectations after subtracting the predictable variance term in the exponent, and use
+$t=\min(s/(2V),1/H)$ with both signs. A trial of oscillation $H$ which is constant except on a
+set of mass $p$ has variance at most $pH^2$.
+\item If bad events in independent trials have probabilities at most $p_0$ and supports
+intersecting those of at most $D$ other events, $p_0\le x(1-x)^D$, $0<x<1$, suffices for
+simultaneous avoidance. In bounding a conditional failure probability given any set of
+avoidances, remove the at most $D$ neighbours. The remaining avoidances are independent of the
+event. Restore the removed ones with conditional probabilities of avoidance at least $1-x$ by
+induction on the number of conditioned events. This proves the bound $x$ and positivity of all
+avoidance probabilities. Taking $x=1/(D+1)$ for $D\ge1$ shows that a tail smaller than every
+inverse power of $q$ suffices for any fixed polynomial bound on the dependency degree.
+\end{itemize}
+
+We will also need a form of the local lemma with separate factors for different resources. In
+independent trials a canonical event specifies values of some variables, its resources. In
+independent uniform block permutations it specifies compatible images of rows, and uses the
+specified rows and block--colour columns as resources. For a canonical event $E$ and a family
+$\mathcal V$ resource-disjoint from $E$,
+\[
+\Pr(E\mid\text{avoid }\mathcal V)\le\Pr(E).
+\]
+For independent variables this is independence. For permutations, force each prescribed image
+into place by swapping with its current holder. Each intermediate permutation, by equal
+preimage counts, is uniform subject to the assignments already forced. A true event disjoint in
+rows and images stays true, since a row carrying one of its prescribed images cannot hold the
+image being forced. Bayes' formula gives the inequality.
+
+\Needspace{5\baselineskip}
+\begin{lemma}[Resource bounds]\label{lem:resource} Give each resource $j$ a factor $A_j\ge1$.
+Put $\mu_E=\Pr(E)\prod_{j\in E}A_j$, with the product over distinct resources. If $\sum_{E\ni
+j}\mu_E\le A_j-1$ for every resource $j$, all events can be avoided simultaneously.
+Equivalently the incident sum divided by $A_j$, called its normalized charge below, may be at
+most $1-1/A_j$.
+\end{lemma}
+
+\begin{proof}
+Let $P(\mathcal T)$ be the probability of avoiding the family $\mathcal T$ and let
+$\mathcal C_j$ be the events using resource $j$. We prove by induction on $|\mathcal T|$ that $P(\mathcal T)\ge P(\mathcal T\setminus\mathcal C_j)/A_j>0$. If
+$\mathcal C_j$ meets $\mathcal T$, let $\mathcal V=\mathcal T\setminus\mathcal C_j$. For each
+removed $E$, delete from $\mathcal V$ the cliques at the other resources of $E$. The new
+avoidance probability is at most $P(\mathcal V)\prod_{i\in E,\ i\ne j}A_i$ by induction.
+Resource-disjoint negative dependence bounds the probability of $E$ together with avoidance of
+$\mathcal V$ by this quantity times $\Pr(E)$. Subtract the sum from $P(\mathcal V)$. The
+hypothesis gives the required inequality. The empty family starts the induction, and an absent
+resource needs only positivity.
+\end{proof}
+
+\section{Dense blocks and sparse neighbourhoods}\label{sec:blocks}
+
+Use $\epsilon=.000006$, $a=.78$, $\tau=.40$, $b=.009$, and put $K=\epsilon/(1-a)$. Call a
+vertex intrinsically sparse if $N(v)$ spans at most $(1-\epsilon)\binom d2$ edges. The
+closed-ball decomposition and the matching in the complement adapt the construction of Peng and
+Wu~\cite[Sections~2 and~3]{PW}. Here the sparse graph will be coloured first, so we can keep
+the untrimmed blocks and use their smaller cut bound.
+
+Choose a maximal family of closed balls $X_i$ of nonsparse centres, with pairwise intersection
+at most $\tau d$. Put $D_i=\{v:d_{X_i}(v)\ge ad\}$. A nonsparse ball has at most $\epsilon
+d^2/2$ missing internal edges and cut size at most $\epsilon d^2$, by regularity. Two
+memberships in the $D_i$ would force an overlap of at least $(2a-1)d>\tau d$. If a nonsparse
+ball $X$ meets $X_i$ in $s>\tau d$ vertices, then
+\[
+s|X\setminus X_i|-\epsilon d^2/2\le |\partial X_i|\le\epsilon d^2 .
+\]
+Its centre meets $X_i$ in at least $d-3\epsilon d/(2\tau)>ad$ neighbours. Maximality therefore
+puts every nonsparse vertex in some $D_i$.
+
+At most $Kd$ vertices of $X_i$ miss membership in $D_i$, by the sum of internal missing
+degrees. At most $(\epsilon/a)d$ members of $D_i$ are outside $X_i$, by its cut bound. Removing
+the former exposes at most $ad$ new cut edges per vertex. Each added vertex has at least
+$(a-K)d>d/2$ neighbours in the retained core, so its addition cannot enlarge the cut. It
+follows that
+\[
+|D_i|\le q+(\epsilon/a)d,\qquad |\partial D_i|\le(\epsilon+aK)d^2=Kd^2,\qquad
+ d_{D_i}(v)\ge (a-K)d\quad(v\in D_i).
+\]
+Let $D=\bigcup_i D_i$ and $S=V\setminus D$. For $v\in S$, $d_{D_i}(v)\le (a+\epsilon/a)d$.
+Write $U_*=a+\epsilon/a$.
+
+\subsection{Representing a block by independent rows}
+Represent each block by $q$ rows. Use singletons and empty padding for a small block. Write
+$t_e=1-a+K$ and $E_0=t_e+K/t_e<2t_e$. If $|D_i|=q+s>q$, choose $s$ disjoint pairs of
+nonadjacent vertices so that every row has at most $E_0q$ edges leaving the block. Indeed the
+complement degree at a vertex with $xq$ external edges is $s+xq$, with $x\le t_e$. No
+complement partner is lost to the row bound if $x\le E_0-t_e$. Otherwise at most $Kq/(E_0-x)\le
+xq$ partners are lost, since $x(E_0-x)\ge t_e(E_0-t_e)=K$ by concavity. The admissible
+complement has minimum degree at least $s$. A maximum matching of size below $s$ leaves two
+unmatched vertices since $s<q$. Each matched edge has at most two incidences to them, or an
+augmentation is possible. Their degree sum would be both at least $2s$ and below $2s$. This
+proves the row representation, with the asserted bound on the sum of the external degrees of
+each pair.
+
+\subsection{The graph on sparse vertices}
+Henceforth a sparse vertex is a member of $S$. For $v\in S$, let $w_i(v)$ count distinct rows
+of $D_i$ meeting $N(v)$. Then
+\[
+w_i(v)\le U_*q,\qquad \sum_i w_i(v)\le d_D(v),\qquad \sum_{v\in S}w_i(v)\le Kq^2.
+\]
+On $S$ form a graph $H$ from $G[S]$ by making all the vertices with $w_i(v)>bq$ a clique for
+each $i$. Call these incidences heavy and the remaining positive incidences light. There are at
+most $Kq/b$ heavy vertices at $i$. Each heavy incidence of $v$ pays for its added neighbours at
+rate $\theta=K/b^2$ times $w_i(v)$. In particular
+\[
+d_H(v)\le d-(1-\theta)d_D(v),\qquad \theta<.337.
+\]
+After a proper colouring of $H$, at most one heavy exterior vertex of a given colour meets a given block.
+
+Set $x_0=.025$. If $d_D(v)<x_0\epsilon d$, the number of nonedges among $N_H(v)$ is at least
+$(\nu-o(1))\epsilon d^2$ where
+\[
+\nu=(1-\theta)/2-(1+\theta/2)x_0.
+\]
+Indeed let $M\ge\epsilon\binom d2$ count original nonedges in $N_G(v)$. Removing dense
+neighbours loses at most $d_D(v)d$ pairs. For $s\in N_G(v)\cap S$, its dense neighbours within
+$N_G(v)$ number at most $d_D(v)$ and its neighbours outside $N_G(v)$ number one plus its
+missing degree there. The new edges among the remaining neighbours cost at most
+$\theta[2M+(1+d_D(v))d]/2$. Subtraction proves the bound. The other vertices have degree
+deficit at least $(1-\theta)x_0\epsilon d$ in $H$.
+
+\section{Provisional colouring in palette bins}\label{sec:bins}
+
+Deterministically partition $P$ into $T=\lceil q^{19/20}\rceil$ bins with sizes
+$m_l\in\{m,m+1\}$, $m=\lfloor q/T\rfloor\sim q^{1/20}$. Independently at each vertex of $S$,
+choose bin $l$ with probability $m_l/q$. Independently mark it with probability $p=.48$, and
+choose a uniform time interval from the partition of $[0,1)$ into intervals of length $s=z^2$,
+$z=10^{-13}$. There are $L=1/s=10^{26}$ intervals in total, and $z/s$ is an integer. Write
+$\mathcal L$ for these bin, mark and time choices, called the \emph{layout}. All fine-colour
+randomness is independent across bins conditional on the layout. Only a sparse neighbour whose bin contains the label of its edge to a head can send to that head. We will show that almost
+all such neighbours at a given head belong to different bins.
+
+\begin{enumerate}
+\item Give every marked vertex a uniform colour in its own bin. Keep its pilot colour if no
+marked $H$-neighbour drew the same colour. Before the collision test, and conditional only on
+being marked, the pilot draws are independent uniform colours of $P$.
+\item Process the time intervals in increasing order, omitting the last segment of length $z$.
+Each still blank vertex scheduled for the current interval proposes a colour uniformly among
+the colours in its bin absent from previously coloured $H$-neighbours. Use an independent
+random ordering of the bin at each vertex to implement the choice. An empty list makes no
+proposal. Discard both ends of every same-interval equality along an $H$-edge, comparing all
+proposals. All other new choices are kept. The result is a proper provisional partial colouring
+of $H$. Each tail made at most two raw proposals, counting the pilot and including discarded
+proposals.
+\item Independently give each vertex a uniform continuous priority, used only for erasures
+after these intervals.
+\end{enumerate}
+
+\subsection{A reserve of unused colours}
+For $v$ in the nonedge case of
+Section~\ref{sec:blocks} let $Z_v$ count colours appearing on precisely two marked draws in
+$N_H(v)$, at nonadjacent vertices which both keep their pilot colour. For any eligible pair the
+chance of a common marked draw, summed over colours, is $p^2/q$. Conditional on this draw, at
+most $3d$ other vertices can spoil the witness by appearing in $N_H(v)$ or at a neighbour of
+either member of the pair. The survival probability is at least $(1-p/q)^{3d}=e^{-3p}-o(1)$.
+For each colour the marked pair, when counted, is unique. Thus $\mathbb E Z_v\ge(\nu\epsilon
+p^2e^{-3p}-o(1))q$.
+
+The probability of a lower deviation by $2q/\log q$ is smaller than every inverse power of $q$.
+Expose the at most $d$ independent full-palette marked draws in $N_H(v)$ and then the outside
+trials. A changed trial affects only its old and new colour indicators, so its oscillation is
+at most two, also for the inside conditional mean by coupling. Given the inside trials, only
+initially eligible marked pairs can count. For each such colour there are at most $2d$ outside
+assignments able to spoil it. Over at most $q$ colours their total trial mass is $O(q)$. The
+conditional variance sum for outside exposure is $O(q)$ by Section~\ref{sec:reduction}, and the
+variance sum for the inside conditional mean is $O(q)$ as well. Use the variance-sensitive
+bound twice. This proof is unconditional in the layout.
+
+Let $L^0(v)$ be the palette after excluding all provisional colours on $H$-neighbours. The size
+is at least $q-d_H(v)+Z_v$ in the nonedge case, and at least $q-d_H(v)$ otherwise. Define
+\[
+P_* = \epsilon\min\{\nu p^2e^{-3p},(1-\theta)x_0\}>9.90\cdot10^{-8}.
+\]
+Off the stated exception $|L^0(v)|\ge(P_*-o(1))q$, even if $v$ was coloured provisionally.
+Using this pre-erasure list will preserve all the pilot savings during repair.
+
+\subsection{Local estimates for the layout}\label{sub:layout}
+The following bounds are used for
+fixed deterministic indices or sets $W$ of at most $2q$ vertices. Each local layout exception
+has probability smaller than every inverse power of $q$.
+
+\begin{enumerate}
+\item At a head $w$ let $y_w=d_S(w)/q$. The number $B(w)$ of sparse neighbours whose bin
+contains their edge label to $w$ is at most $(y_w+o(1))m$. The alignment indicators are independent with total mean at most $y_w(m+1)$. Among these aligned tails, only $o(m)$ are in bins with at least
+two aligned tails at $w$. Indeed there are $O(qm)$ candidate unordered pairs of edges in the
+same label bin, and any fixed set of $j$ vertex-disjoint such pairs aligns with probability at
+most $((m+1)/q)^{2j}$. If at least $m^{1/2}$ tails are in multiply occupied bins, disjoint
+pairs cover at least a third of that number in pair count (up to rounding). A union bound over
+the pairs is at most $(O(m^3/q))^{\lfloor m^{1/2}/3\rfloor}$. This is superpolynomially small.
+\item Each bin contains $O(m)$ members of $W\cap S$, and the omitted time segment contains at
+most $z|W\cap S|+o(q)$ of them. At a sparse vertex $v$ the number of $H$-neighbours in bin $l$
+that are marked or have time earlier than $1-t$ is at most $[1-(1-p)t+o(1)]m_l$. The number in
+that bin and any one time interval is at most $(s+o(1))m_l$. These follow from their means and
+$d_H\le d$. For all sufficiently large $q$ the available list in a processed interval has at
+least $tm_l/2$ colours, since $1-p>1/2$ and $t\ge z$.
+\item Give a tail in the processed interval starting at $1-t$ weight $A_v=1+2/t$ and an omitted tail weight one.
+The expectation is bounded by $A=1+2(1+\log(1/z))$, since $\sum s/t$ is a lower sum for
+$\int_z^1 du/u$. For each block and bin,
+   \[
+\sum_{v:\,l(v)=l}w_i(v)\le1.01Kqm_l,\qquad
+     \sum_{v:\,l(v)=l}w_i(v)A_v\le1.01KAqm_l.
+\]
+   Also $\sum_{v\in W\cap S} A_v\le A|W\cap S|+o(q)$. The summands are independent in the
+layout. In the block estimate their sizes are at most $(1+2/z)q$ and their means sum to at most
+$KAqm_l$ in the weighted case, $Kqm_l$ otherwise.
+\end{enumerate}
+
+For indicator counts of mean $O(m)$ or $O(q)$ use the exponential bounds of
+Section~\ref{sec:reduction} with additive tolerance $m^{3/4}$ or $q^{3/4}$. For weighted block
+counts the additive margin is a fixed positive multiple of $qm_l$ with summands bounded by a
+constant times $q$. The weights $A_v$ have an absolute bound. These estimates justify
+polynomial unions near a centre. Given the layout and all pilot and earlier interval trials,
+proposals in one interval are independent and each prescribed fine colour has mass at most
+$2/(tm_l)$. When the layout tests hold at a tail and its possible same-interval competitors, a
+processed uncoloured tail loses its proposal to a same-interval equality with probability at
+most $4s/z$, using the bound $2s m_l$ for same-interval neighbours. All provisional decisions
+so far depend only on the layout and the fine-colour trials within the vertex's own bin.
+
+\section{Column constraints and the aggregate sparse load}\label{sec:load}
+
+\subsection{Ordered prefixes for light incidences}
+Order the light incidences at each block by
+nondecreasing $w_i(v)$ with fixed ties. For each colour $c$ sum, in this order, the weights of
+tails which ever proposed $c$, counting each tail once. Erase a provisional choice $c$ at $v$
+if its prefix exceeds $Bq$, $B=.10$, at any of its light blocks. After these erasures the retained provisional light contribution in a column is bounded by the raw prefix at the last retained contributor, hence by $Bq$.
+
+Fix the layout $\mathcal L$, a bin $l$ and a colour $c$ in it. Put $X_v=1$ if $v$
+ever proposed $c$, and $X_v=0$ otherwise. Let $J$ be a set of distinct tails in $l$.
+At each tail in $J$ with a processed interval starting at $1-t$, require both local
+counts from Section~\ref{sub:layout} in its assigned bin. At most
+$[1-(1-p)t+o(1)]m_l$ neighbours are marked or scheduled earlier, and at most
+$(s+o(1))m_l$ neighbours have the same interval. In particular, its list has size at least $tm_l/2$
+for every earlier history in which it is still blank. When we apply the estimate
+to a prefix, we require these tests at \emph{every} candidate interval tail of the
+prefix, including the anchor. Under these local hypotheses,
+\begin{equation}\label{eq:prefix}
+\mathbb E\!\left[\prod_{v\in J}X_v\,\middle|\,\mathcal L\right]\le\prod_{v\in J}\frac{A_v}{m_l}.
+\end{equation}
+For each tail in the product, specify the pilot or its processed interval as the stage at which
+it proposes the named colour. Pilot proposals are independent and cost at most $1/m_l$ each. In
+chronological order, conditional on the entire past, prescribed interval proposals cost at most
+$2/(tm_l)$ each, multiplying within an interval by conditional independence. Formal iteration
+integrates the last specified interval first. Sum over the possible specifications. Upper
+bounds exceeding one cause no difficulty.
+
+Fix a tested anchor of weight $xq\le bq$ and a possible colour $c$. Take a layout passing the prefix tests above and the weighted estimate for this block and bin of Section~\ref{sub:layout}. Index the other candidates of bin $l$ in this prefix by $i$ and denote their
+weights by $w_i$. Each $w_i\le xq$, and their proposal-weighted sum
+$\sum_i w_i A_i/m_l$ is at most $\mu q$, where $\mu=1.01KA$. For nonnegative $u_i$, expansion gives
+\[
+\mathbb E\big[X_v\prod_i(1+u_iX_i)\mid\mathcal L\big]
+                  \le (A_v/m_l)\prod_i(1+u_i A_i/m_l).
+\]
+Apply the exponential-moment proof in Section~\ref{sec:reduction} to the other prefix weights
+with threshold $(B-b)q$, using this inequality with $u_i=\exp(tw_i/(xq))-1$ for $t>0$. The joint probability of an anchor proposal and a failed test for
+this colour is at most $(A_v/m_l) u^{(B-b)/x}$ where $u=e\mu/(B-b)<.052$. Put $p_b=(B-b)/b$.
+Since $p_b\log(1/u)>1$, for $y=b/x\ge1$ we have $y u^{p_b y}\le u^{p_b}$. Sum over the $m_l$
+colours and the blocks using $\sum_i w_i(v)/q\le1$. The per-tail upper bound is $A_v
+u^{p_b}/b$. By the layout estimate the total conditional expectation of these losses in $W\cap
+S$ is at most $g_*|W\cap S|+o(q)$, where $g_*=1.01A u^{p_b}/b<7\cdot10^{-10}$. The extra factor
+$1.01$ leaves slack.
+
+\subsection{The load at a fixed head}
+At a head keep the earliest ten provisional senders in
+priority order and erase the others. Use all provisional choices to perform this test, as well
+as the column tests, then apply their union of erasures. Write $I^0(w)$ for the load before
+erasures. Conditional on $\mathcal L$ and before any fine colours are revealed, the law of each
+bin's entire provisional colouring is invariant under permutations of its fine-colour names.
+The procedure used only equality and independent uniform rankings. Thus $j$ specified tails in
+the bin with $j$ specified distinct colours have joint probability at most $1/(m_l)_j$, where
+$(n)_j=n(n-1)\cdots(n-j+1)$ and $(n)_0=1$. All ordered injections are equiprobable and
+disjoint. This remains true if some tails can be blank.
+
+Write $P_j(y)=\Pr(\Pois(y)\ge j)$, with $P_0(y)=1$. For every layout satisfying the alignment
+and multiple-occupancy tests at $w$, uniformly in such layouts,
+\begin{equation}\label{eq:poisson}
+\Pr(I^0(w)\ge j\mid\mathcal L)\le P_j(y_w)+o(1)
+       \quad\text{for each fixed }j.
+\end{equation}
+In the multiply occupied bins, the union probability of a send is $o(m)/m=o(1)$.
+Let $X$ count hits from the remaining aligned tails. These belong to distinct bins,
+so their hit indicators are conditionally independent and each has probability at
+most $1/m$. The layout bound gives a deterministic $\delta_q\to0$ such that
+their number is at most $n=\lceil(y_w+\delta_q)m\rceil$. Thus $X$ is
+stochastically dominated by $Z\sim\operatorname{Bin}(n,1/m)$.
+
+Along any subsequence with $y_w\to y$, we have $n/m\to y$. The binomial mass
+formula gives $\Pr(Z=r)\to e^{-y}y^r/r!$ for each fixed $r$, also at $y=0$.
+The means of $Z$ are uniformly bounded, so Markov's inequality controls its
+remaining tail. Hence $\mathbb E h(Z)\to\mathbb E h(N_y)$ for \emph{every}
+bounded function $h$, where $N_y\sim\Pois(y)$. For the actual singleton-bin
+load $X$, stochastic domination gives
+\[
+   \limsup\,\mathbb E[h(X)\mid\mathcal L]\le\mathbb E h(N_y)
+   \qquad\text{for every bounded increasing }h.
+\]
+Taking threshold indicators and using compactness of $[0,1]$ and continuity of
+$P_j$ yields \eqref{eq:poisson} uniformly. The finite-degree comparison is with the binomial
+variable $Z$. The Poisson upper bound is asymptotic.
+
+For a particular tail the limiting upper bound on the probability of priority erasure is
+\begin{equation}\label{eq:loss}
+D_{10}=\mathbb E[(N-10)_+]=P_{10}(1)-10P_{11}(1)
+                        <1.095\cdot10^{-8},\qquad N\sim\Pois(1).
+\end{equation}
+To prove it, sum over its possible head colours in its own bin. For each colour ignore
+multiple-occupancy bins at that head, and all other tails in the anchor's bin. There are
+$o(m)+1$ exceptional other senders. The joint probability that the anchor takes this colour and
+any one of those senders hits is at most $1/(m-1)^2$, by distinct seed labels and bin symmetry
+or independence. Summation over at most $m+1$ possible colours costs $o(1)$ in total. The
+remaining singleton-bin competitors are independent of the anchor and of one another. For their
+number of hits, the preceding upper comparison applies to bounded increasing functions with
+parameter at most one. With $l$ other hits the conditional erasure probability is the
+increasing bounded function $(l+1-10)_+/(l+1)$. Weight by the anchor's own colour
+probabilities, whose sum is at most one. The Poisson expectation of this function is $D_{10}$
+because $\Pr(N=l)/(l+1)=\Pr(N=l+1)$. This controls the total load across all time intervals.
+
+\subsection{Concentration across bins}
+
+Use deterministic sets $W$ consisting of the $G$-neighbours of a vertex, the $H$-neighbours of
+a sparse vertex, or the possible heads reached by a fixed seed colour from vertices of one
+block. The last set has at most $|D_i|$ members because the seed edges of each colour form a
+matching and different starting vertices reach distinct heads. Include intersections of any of
+these sets with $S$, and with each of sixteen strata $y_w\in[i/16,(i+1)/16]$, using the
+intervals $[i/16,(i+1)/16)$ and including $1$ in the last one. Write $Y^+_W=(i+1)/16$ for the
+upper endpoint on a stratum and take $1$ as the upper bound without stratification. Say that a
+head is accessible from bin $l$ if some sparse neighbour belonging to $l$ is joined to it by a
+label of $l$.
+
+For each test centre $x$ (a vertex or a block representative), let $A_x$ be the
+union of failures of the local layout tests required
+for the statistic in \eqref{eq:local}, \eqref{eq:list} or \eqref{eq:provisional}. These
+include tests at possible prefix contributors, their interval competitors, the
+possible heads and the relevant blocks, as applicable. Each list of tests is
+fixed before exposure. If $F_x$ denotes failure of the target inequality, use the
+local bad event
+\[
+     A_x\ \cup\ (A_x^{\,c}\cap F_x).
+\]
+Its probability is bounded by $\Pr(A_x)$ plus the supremum of the conditional
+failure probability over layouts passing the tests. The pilot deviation is a
+separate unconditional bad event. All these events are supported within
+distance $2L+20$ of their centre in $G\cup H$ with each $D_i$ made a clique.
+We justify the radius below, after the last conditional estimate.
+
+Two further layout estimates hold, for each specified $W,l$.
+
+\begin{enumerate}
+\item At most $O(m^2)$ heads in $W$ are accessible from $l$. Count incidences by exposing which
+tails belong to $l$. A tail's coefficient is at most $m+1$, their sum before selection is at
+most $|W|(m+1)$, and their mean sum after selection is $O(m^2)$. A sufficiently large constant
+multiple of $m^2$ fails with probability $\exp(-\Omega(m))$.
+\item At most $O(m^3)$ sparse anchors in $W$ either belong to $l$ or can reach, via a colour of
+their own bin, a head accessible from $l$. To prove this, reveal just the bin-$l$ membership
+flags. Put $U=W\cap S$. Take \emph{every} head $w$ adjacent to an anchor in $U$,
+including heads outside $W$, and set $a_w=|N_G(w)\cap U|$. If $P_l$ is the set
+of colours of bin $l$ and $l(t)$ is the bin of $t$, the weighted flag sum is
+\[
+ Y=\sum_{w\in \bigcup_{v\in U}N_G(v)}a_w
+       \sum_{\substack{t\in N_G(w)\cap S\\ \phi(tw)\in P_l}}
+                 \mathbf 1_{\{l(t)=l\}}.
+\]
+It counts a head with multiplicity for its aligned incidences. Each independent flag has
+coefficient at most $(m+1)|W|$. Their sum before selection is at most $(m+1)\sum_w
+a_w\le(m+1)|W|d$. Thus $\mathbb E Y=O(qm^2)$ and $Y=O(qm^2)$ off an $\exp(-\Omega(m))$
+exception. Given all flags, the remaining bin choices of non-$l$ anchors are independent. Each
+anchor--head edge has chance at most $(m+1)/(q-m_l)$ of having its label in the anchor's bin.
+The sum of the probabilities that these anchors can reach any accessible head is at most this
+fraction times $Y$, hence $O(m^3)$. Their indicators are independent conditional on the flags,
+since the accessible heads are fixed. Another bounded-summand estimate proves the claim. The
+in-bin anchors were bounded in Section~\ref{sec:bins}.
+\end{enumerate}
+
+Condition on a layout with the required local estimates. Treat all fine randomness in one bin,
+including priorities, as one independent coordinate. Changing bin $l$ affects provisional
+choices only there. The oscillation for counting $j$-loaded heads in $W$ is bounded by the
+first estimate. For counting unfinished tails in $W\cap S$ after erasures use the second bound,
+since an outside-bin anchor changes priority status only if its unchanged provisional head is
+accessible from $l$. Its light-column status is unchanged. At deviation $q/\log q$, bounded
+differences has exponent $\Omega(q/(m^5\log^2 q))$ even with the larger oscillation, since
+$T=O(q/m)$. With $V_0$ the unfinished sparse tails, and $\eta=1.17\cdot10^{-8}$, the
+conditional expectations from Sections~\ref{sec:bins} and~\ref{sec:load} therefore yield
+\begin{equation}\label{eq:local}
+\begin{aligned}
+ |V_0\cap W|&\le\eta|S\cap W|+o(q),\\
+ |\{w\in W:I^0(w)\ge j\}|&\le P_j(Y^+_W)|W|+o(q)
+                    \quad(0\le j\le10).
+ \end{aligned}
+\end{equation}
+For the first line we count omitted times, same-interval
+collisions, failed column prefixes and priority erasures. Their coefficients sum to at most
+$z+4s/z+g_*+D_{10}+o(1)<\eta$. The proportional bound in \eqref{eq:local} retains the small cut
+of each dense block.
+
+We next exclude colours that send to a head already saturated at ten. The proportion to exclude must be estimated \emph{inside the available list}. For a sparse $v$ call a label $c$
+exceptional if its actual head $h(v,c)$ is accessible from the bin containing $c$. For a fixed
+$v$ there are $o(q)$ exceptional labels off a superpolynomially small layout event. Indeed
+count incidences $(c,t)$ with $t$ a possible aligned sparse sender from that bin to $h(v,c)$.
+Before testing bin membership there are at most $q(m+1)$ pairs. The expected count is $O(m^2)$.
+Independent tail bin choices contribute at most $m+1$ each because a single chosen bin at $t$
+can concern only the $m_l$ colours $c$ of that bin at $v$. The bounded-summand tail estimate,
+for example with threshold $q^{1/2}$, suffices. This proof includes $t=v$.
+
+Let $L'(v)$ be $L^0(v)$ after removing colours leading to a head with $I^0\ge10$. For a
+nonexceptional colour $c$ with a real head, the event $c\in L^0(v)$ depends only on the fine
+randomness of its own bin, while that head's provisional load depends entirely on other bins.
+Missing colours have no head restriction. Conditional on the layout the expected number removed
+is thus at most $P_{10}(1)\mathbb E|L^0(v)|+o(q)$ by \eqref{eq:poisson}. In the difference
+between the number removed and $P_{10}(1)|L^0(v)|$, changing bin $l$ can change at most $m+1$
+membership bits of the list and the load status of $O(m^2)$ heads in $N_G(v)$. Another
+bounded-differences estimate gives, uniformly off a superpolynomially small exception,
+\begin{equation}\label{eq:list}
+|L'(v)|\ge (1-P_{10}(1))|L^0(v)|-o(q).
+\end{equation}
+In particular $|L'(v)|\ge\alpha q$ for large $q$, with $\alpha=9.8\cdot10^{-8}$, because
+$(1-P_{10}(1))P_*>\alpha$.
+
+Write $i(v')$ for the block containing a dense vertex $v'$. Let $f^0_{ic}$ count distinct rows
+in block $i$ adjacent to a provisional sparse vertex of colour $c$. We need
+\begin{equation}\label{eq:provisional}
+\sum_{v'\in N_G(w)\cap D} f^0_{i(v'),\phi(wv')}
+                            \le(1.01K+o(1))q^2.
+\end{equation}
+For fixed layout, each provisional colour has marginal at most $1/m_l$ at any tail in its bin
+by symmetry. Summing its row weights gives $\mathbb E f^0_{ic}\le1.01Kq$. At the head $w$ the
+seed labels are distinct, so at most $m_l$ terms are affected by a change in bin $l$, each
+bounded by $q$. At deviation $q^2/\log q$ the bounded-differences exponent is
+$\Omega(q/(m\log^2 q))$.
+
+\subsection{Simultaneous choice for arbitrary graph order}
+In the graph obtained from $G\cup H$ by making each $D_i$ a clique, the maximum
+degree is $O(q)$. A block and all its exterior contributors lie within two steps
+of its representative. Two exterior contributors to the same block are within
+three steps of each other. A head of an anchor in $W$ is one step from that
+anchor, and its possible senders are one further step away. Each layout count
+at an interval tail reads one $H$-neighbourhood.
+
+Pilot retention reads radius one. Each processed interval increases the required
+radius by at most two, since a neighbour's current proposal can depend on
+earlier colours at its own neighbours. Thus a provisional choice or proposal
+reads radius at most $2L+2$ about its tail. In a neighbourhood test or a test
+from a block representative the anchors are within two steps of the centre.
+The prefix test can go three steps from an anchor to another contributor,
+and the priority test two steps to a competitor at its head. The list and
+selected-column tests in \eqref{eq:list}--\eqref{eq:provisional} inspect a neighbour's block,
+its exterior
+contributors, or a head and its senders. Including the layout counts there
+gives the claimed common radius $2L+20$.
+
+Each centre indexes polynomially many tests, including its bin, interval and
+stratum indices. The union of its layout exceptions and each conditional tail
+estimated above have probability smaller than every inverse power of $q$.
+Uniform errors in \eqref{eq:local}--\eqref{eq:provisional} may be chosen deterministically by adding the
+displayed deviation tolerances to the uniform expectation bounds. Use the
+independent trials at vertices for the local lemma. Centres of intersecting
+supports are within distance $2(2L+20)$, so the dependency degree is a fixed
+power of $q$ independently of $|V(G)|$. Section~\ref{sec:reduction} gives a
+single outcome satisfying all the estimates. Fix that outcome for the sparse
+repair.
+
+\section{Repair of the sparse colouring}\label{sec:repair}
+
+Independently draw one uniform colour at each tail $v\in V_0$ from $L'(v)$. These lists exclude
+even the provisional colours subsequently erased from neighbouring vertices. We avoid four
+families of canonical events with factor two per variable. Set
+\[
+C=1024,\quad J=2,\quad C_h=8,\quad
+    \rho=1.02\eta K/\alpha,\quad \beta=2e/C .
+\]
+
+\subsection{Properness and one additional send}
+First forbid a prescribed equal colour on an unfinished $H$-edge, and two prescribed sends to a
+common head. At an anchored variable, condition on its colour. There are at most $(\eta+o(1))q$
+unfinished neighbours in $H$ and at most the same number at its chosen head in $G$, by
+\eqref{eq:local}. Each required other colour costs at most $1/(\alpha q)$. Thus these pair
+events together use normalized charge at most $4\eta/\alpha+o(1)$, counting the other factor
+two. Heads already coloured are included. These avoidances make the sparse colouring proper and
+allow at most one repair hit anywhere.
+
+For any block the total weight of its residual sparse exterior is at most $(\eta K+o(1))q^2$.
+Sum the first line of \eqref{eq:local} at the neighbourhoods of all its vertices, using
+$\sum_{v'\in D_i}d_S(v')\le Kq^2$ and $|D_i|=O(q)$. Counting edges can only overestimate row
+weights. For every column $c$ the sum over possible repair prescriptions of their probabilities
+times $w_i(v)/q$ is consequently at most $\rho$ for large $q$.
+
+\subsection{Light columns and columns selected by a head}
+For the third family group the light incidences of each block-column into dyadic classes with
+$s_j=b2^{-j}$, $s_j/2<w_i(v)/q\le s_j$, $j\ge0$. Let $M_j$ be the sum of the probabilities of
+the corresponding prescriptions $(v,c)$. Set $k_j=\lfloor CM_j\rfloor+J+j$ and forbid every
+feasible $k_j+1$ of these prescriptions. With a variable's own draw prescribed and its factor
+divided out, the sum over the other $k_j$ choices is bounded by
+\[
+(2 M_j)^{k_j}/k_j!\le (2eM_j/k_j)^{k_j}\le\beta^{k_j}.
+\]
+Here $k!\ge(k/e)^k$ follows by integrating $\log x$ from $1$ to $k$. Infeasible prescriptions
+contribute zero. Restore the probability of the anchor colour and sum over it. For a given tail
+and block the weight class is fixed and $\beta<1/2$, so
+$\beta^{k_j}\le\beta^J2^{-j}<2\beta^Jw_i(v)/(bq)$. Summing over its blocks gives additional
+normalized charge at most $2\beta^J/b$. In an avoiding assignment the repair light weight per
+column divided by $q$ is at most
+\begin{equation}\label{eq:light}
+\sum_j s_j k_j\le 2C\rho+b(2J+2).
+\end{equation}
+Indeed $\sum s_j M_j\le2\rho$ and $\sum 2^{-j}(J+j)=2J+2$. The floor choice gives both $k_j\ge
+CM_j$ and $k_j\ge J+j$, since $J\ge1$.
+
+The fourth family bounds the sum of columns selected at a head. At fixed $w$, each possible
+assignment $(v,c)$ contributes weight $w_i(v)/q$ if $c=\phi(wv')$ for $v'\in N_G(w)\cap D_i$,
+and zero otherwise. There is at most one such $v'$ because the seed is proper. These are upper
+bounds for increases in the number of forbidden rows, even when different tails forbid the same
+cell. Across the at most $d$ selected columns the probability-weighted sum of these normalized
+contributions is at most $\rho q$. Group positive weights into $(s_j/2,s_j]$ with $s_j=2^{-j}$.
+Write $M_j$ for the sum of prescription probabilities in a group. Forbid any feasible set of
+$k_j=\lceil C_h M_j+\sqrt q\rceil$ distinct assignments there. Even counting weights with all
+factors two, the sum at this centre and class is at most $(2eM_j/k_j)^{k_j}\le (2e/C_h)^{\sqrt
+q}$. This follows by expanding the power of the mass sum and dropping incompatible assignments,
+including repetitions of a variable. There are $O(\log q)$ nonempty classes since the smallest
+positive weight is $1/q$. A variable can occur for only polynomially many heads because the
+relevant path runs from the exterior tail to its block, within that block, then to the head.
+Its total incident charge here is $o(1)$. Avoidance bounds the normalized head sum by
+\[
+\sum_j s_j k_j\le 2C_h\rho q+2(\sqrt q+1).
+\]
+
+The total normalized charge is at most $4\eta/\alpha+2\beta^J/b+o(1)$.
+Its constant term is less than $.484$, within the factor-two allowance of $1/2$.
+Lemma~\ref{lem:resource} gives all four avoidances. Combining these estimates with
+\eqref{eq:provisional}, let $f_{ic}$ count the rows of block $i$ with a member adjacent to a
+final sparse vertex of colour $c$. Such a row is forbidden the colour $c$. The resulting array
+satisfies
+\begin{equation}\label{eq:columns}
+\begin{aligned}
+ f_{ic}/q&\le f_{\rm col}=.941,\qquad \sum_c f_{ic}\le Kq^2,\\
+ \sum_{v'\in N_G(w)\cap D}f_{i(v'),\phi(wv')}&\le f_{\rm head}q^2,
+                      \qquad f_{\rm head}=.000083.               
+ \end{aligned}
+\end{equation}
+For the first inequality add $U_*$ for the unique possible heavy contributor, $B$ for surviving
+provisional light weight and \eqref{eq:light} for the repair. For the second charge every
+forbidden cell to an exterior edge. For the last use $1.01K+2C_h\rho<f_{\rm head}$. The final
+sparse load at $w$ is at most $\min(10,I^0(w)+1)$, since repair lists forbid every head with
+$I^0(w)\ge10$.
+
+\section{Dense permutations with a load-dependent allowance}\label{sec:dense}
+
+Independently assign a uniform permutation of $P$ to the $q$ rows of each block, including
+dummy rows. This automatically gives properness inside a block. Forbid assignments to the cells
+in \eqref{eq:columns} and prescribed equalities on edges joining different blocks. At each head
+$w$ let $j=I^0(w)$ be its provisional sparse load \emph{before both erasures}, the
+column-prefix test and the priority test. Its allowance for dense sends is
+\[
+s(j)=\min(8,\max(0,9-j)).
+\]
+Forbid each feasible prescription of $s(j)+1$ such sends. The labelled edges at a
+head have distinct colours, so a feasible prescription uses that many distinct rows, even if a
+paired row meets the head twice. A row can still send to two different heads. The choice of
+$s(j)$ ensures $s(j)+\min(10,j+1)\le10$ for every $j$.
+\Needspace{7\baselineskip}
+\subsection{Row and column factors}
+
+The resources are rows and block--colour columns. Write $f_t$ for the forbidden count in row $t$,
+$e_t$ for the number of its inter-block edges, and $N(t)$ for its block index. Then $f_t+e_t\le
+E_0q$ and $\sum_{t:N(t)=i}e_t\le Kq^2$. Use $R=1.6$, $Q=25$, $d_R=.007$, $d_Q=.002$, and define
+\[
+\begin{gathered}
+  g=R^2QK,\qquad Q_0=(1-g-d_Q)^{-1},\qquad e_Q=Q_0 QRK,\\
+  \sigma=R[Q_0^2+(Q+Q_0)e_Q],\qquad s_R=R[d_R+\sigma K+QK].
+\end{gathered}
+\]
+Choose the factors by
+\begin{equation}\label{eq:factors}
+\begin{aligned}
+ 1-1/R_t&=d_R+\sigma e_t/q+\min(Qf_t/q,Q_0 f_t/q+e_Q),\\
+ 1-1/Q_{ic}&=g+d_Q+\min(R f_{ic}/q,f_{ic}/q+s_R).
+ \end{aligned}
+\end{equation}
+All factors lie between one and their respective upper bounds $R,Q$. For the row use $\sigma\ge
+Q_0$ and $d_R+\sigma E_0+e_Q<1-1/R$. For the column use $g+d_Q+f_{\rm col}+s_R<1-1/Q$. Also
+\[
+q^{-1}\!\sum_{t:N(t)=i}(R_t-1)\le s_R,\qquad
+     0\le Q_{ic}-Q_0\le Q_0 Q R f_{ic}/q,\qquad
+     q^{-1}\sum_c(Q_{ic}-Q_0)\le e_Q .
+\]
+For the first multiply the row formula by $R_t\le R$ and sum. The second follows on subtracting
+reciprocal factors in the column formula, and the third follows from \eqref{eq:columns}. Dummy
+rows may take \eqref{eq:factors} with $e_t=f_t=0$.
+
+At a row the normalized forbidden-cell charge is at most the minimum in its formula because
+each event costs $Q_{ic}/q$, and the opposite factors have both a maximum and a total excess
+above $Q_0$. At a column the opposite row factors give its displayed minimum in exactly the
+same way, with baseline one. For an inter-block edge, the normalized charge at an endpoint row
+is at most $\sigma/q$ after summing over colours. Indeed the probability for each colour is
+$q^{-2}$, the other row factor is at most $R$, and for two blocks
+\[
+\sum_c Q_{ic} Q_{i'c}\le q[Q_0^2+(Q+Q_0)e_Q]
+\]
+by expanding $uv-Q_0^2=v(u-Q_0)+Q_0(v-Q_0)$. At a column with fixed colour there are at most
+$Kq^2$ inter-block edges and the opposite factors cost at most $R^2Q$, giving charge at most
+$g$.
+
+\subsection{Charging a dense send to a row or a column}
+It remains to bound the variable-size hit events at each resource. For a fixed head $w$, the
+sum of eligible dense neighbour column factors is at most
+\[
+q Q_0(1-y_w+QR f_{\rm head}).
+\]
+There are $d-d_S(w)\le(1-y_w)q$ dense neighbours, and \eqref{eq:columns} bounds their total
+excess. For an anchored send to $w$ with $s=s(I^0(w))$ other sends in the witness, expand the
+$s$th power of the sum of the other candidates' row--column factors and divide by $s!$. It
+bounds all unordered distinct choices. A feasible prescription of $s+1\le9$ images has
+probability at most $(q-9)^{-(s+1)}$, by the falling factorials in the independent blocks. For $q\ge10^6$ we have $(1-9/q)^{-9}<1.001$. After summing over the other
+sends, the normalized charge for an anchor assignment is at most its opposite factor times
+\begin{equation}\label{eq:anchor}
+\frac{1.001}{q}\,\frac{[R Q_0(1-y_w+QR f_{\rm head})]^s}{s!}.
+\end{equation}
+This estimate includes singleton forbidden sends at
+saturated heads.
+
+To sum \eqref{eq:anchor}, group load levels $j=0,1$ together with $s=8$, and use each threshold
+$j=2,\ldots,9$ with $s=9-j$, grouping all $j\ge9$ at the last threshold. The list of pairs used
+for upper bounds is
+\[
+\mathcal B=\{(0,8)\}\cup\{(j,9-j):2\le j\le9\}.
+\]
+In stratum $i$ use its left endpoint in the dense mass and its right endpoint in the sparse
+tail probability. Define
+\[
+V_* = \max_{0\le i<16}\sum_{(j,s)\in\mathcal B}
+        P_j((i+1)/16)\,
+        \frac{[R Q_0(1-i/16+QR f_{\rm head})]^s}{s!}.
+\]
+Equation \eqref{eq:local} gives the sum of the factorial factors in \eqref{eq:anchor}, without
+the opposite factor, over the possible heads in any anchor set $W$ as at most $V_*|W|+o(q)$.
+Indeed each positive threshold class is contained in the corresponding upper-tail event, and
+the class with threshold zero is bounded by the entire stratum. The number of strata and
+classes is fixed. The verifier checks $V_*<.001139$ and that each individual factorial factor
+is below two.
+
+Let $F(w)=[RQ_0(1-y_w+QR f_{\rm head})]^s/s!$, with
+$s=s(I^0(w))$, so $\max_w F(w)<2$. Fix a row in block $i$ and first anchor it at just one
+member $v$. Its possible heads form a subset of $N_G(v)$, with a distinct
+seed label $c=\phi(vw)$ at each head. Before multiplication by $1.001/q$, this
+member contributes at most
+\[
+\begin{aligned}
+ \sum_{w\in N_G(v)} Q_{i,\phi(vw)}F(w)
+ &\le Q_0\sum_{w\in N_G(v)} F(w)
+       +\bigl(\max_w F(w)\bigr)\sum_{c\in P}(Q_{ic}-Q_0)\\
+ &\le Q_0 V_*q+2e_Qq+o(q).
+\end{aligned}
+\]
+Each member uses one neighbourhood estimate and one whole block-column excess
+sum. A paired row has two members, even when a single row assignment would
+send to two different heads, so the normalized row charge is at most twice
+this bound times $1.001/q$. At a column, the fixed seed colour gives at most
+one head per block vertex. The map to heads is injective and every opposite
+row factor is at most $R$. Consequently, for all sufficiently large $q$,
+\[
+\begin{aligned}
+  \text{row charge} &\le 2.002(Q_0V_*+2e_Q)+o(1)<.00668+o(1)<d_R,\\
+  \text{column charge} &\le 1.001 R(1+\epsilon/a)V_*+o(1)<.00183+o(1)<d_Q .
+\end{aligned}
+\]
+These are the remaining allowances in \eqref{eq:factors}. Lemma~\ref{lem:resource} gives one joint choice of all permutations. The full vertex colouring is proper, every head receives at most
+ten sends, and Section~\ref{sec:reduction} gives $q+11=d+12$ total colours. Graphs with no
+unfinished tail, no dense block, or just one block use the same argument with the empty event
+families omitted.
+
+\section{Reusing seed colours}\label{sec:xor}
+
+\subsection{A globally missing seed colour}
+Suppose the seed omits colour $0$ on all edges. In
+Section~\ref{sec:reduction} use $0$ and only $k$ fresh colours to colour the send edges when
+$k\ge2$. Every vertex of colour $0$ is a sink. A tree component has exactly one sink, since the
+number of arcs is one less than its number of vertices and outdegrees are at most one. Root the
+tree at its sink. If its vertex colour is $0$, assign its at most $k$ incident edges distinct
+fresh colours. Continue the tree construction of Section~\ref{sec:reduction}. A unicyclic
+component has no sink and thus no vertex of colour $0$. Every retained edge omits $0$. Starting with a $d$-edge seed and taking $k=10$
+therefore gives $q+10=d+11$ total colours, as claimed in Theorem~\ref{thm:main}.
+
+The unrestricted fresh-colour count in Section~\ref{sec:reduction} is sharp for an arbitrary
+frozen boundary. For any $k\ge2$ and $d\ge k+1$, use $P=\{0,\ldots,d\}$. At a centre $v$ of
+vertex colour $k+1$ place spokes $vu_i$ of seed colour $i$, $1\le i\le k+1$. Set $f(u_i)=i$ for
+$i\le k$ and $f(u_{k+1})=0$. Fill the centre to degree $d$ with private leaf edges of labels
+$k+2,\ldots,d$. At $u_i$ for $i\le k$ use leaf edges of all labels other than $i,k+1$. At
+$u_{k+1}$ use all other labels than $0,k+1$ on its leaf edges. Give every leaf any colour
+distinct from its parent and its edge. Both input colourings are proper and the only conflicts
+are the spokes. After deleting them, the centre can use the old colours $0,\ldots,k$, and each
+outer endpoint can use only $k+1$. The centre has $k$ incoming sends, but all $k+1$ spokes need
+distinct fresh colours under this freeze.
+
+\subsection{The XOR seed on an even clique}
+\begin{proposition}\label{prop:xor}
+Let $n=2^m$ for $m\ge2$, and give edge $xy$ of the clique on $\mathbb F_2^m$
+the seed colour $x+y$. There is an explicit vertex assignment with $n-1$
+conflict edges that extends, by recolouring edges, to an optimal total
+colouring with $n+1=\Delta+2$ colours. In even dimension the minimum
+number of additional changes to previously conflict-free edges for this
+assignment is one. In odd dimension at most 465 previously conflict-free
+edges change, all within a subspace of at most 32 vertices.
+\end{proposition}
+
+\begin{proof}
+With only $n$ colours, each colour occurs on one vertex and on a matching
+of at most $(n-2)/2$ edges avoiding it. The total capacity $n(n-2)/2$ is
+less than $\binom n2$. It suffices to exhibit the repair with one new colour $*$.
+
+Choose a linear map $T$ with $T$ and $I+T$ invertible and set $f(x)=(I+T)x$.
+The vertex colours are distinct. Vertex $0$ sends nowhere, and each nonzero
+$x$ sends to $Tx$. The nonzero orbits have length at least three, since both
+$I+T$ and $I+T^2=(I+T)^2$ are invertible. They therefore give $n-1$ distinct
+conflict edges. After these edges are deleted, the old colours available at
+$x\ne0$ are $0$ and $f(T^{-1}x)$, as its own colour $f(x)$ accounts for the other
+deleted label. At $Tx$ the available colours are $0$ and $f(x)$. Thus $0$ is the
+only common old colour of a conflict edge. An even orbit admits the alternating
+repair with $0,*$. An odd orbit cannot be repaired with those two colours alone.
+
+For $m=2t$, work in $\mathbb F_4^t$, where $\omega^2+\omega+1=0$.
+Take $T=\omega I+N$ with $N$ a single nilpotent Jordan block whose kernel
+is the first coordinate line. Both required maps are invertible by triangularity.
+Every orbit outside $\ker N$ has even length. Indeed, for odd $r$ with
+$3\nmid r$, the diagonal of $T^r-I$ is the nonzero scalar $\omega^r-1$. For odd
+$r$ divisible by three, $T^r-I=N\,p(N)$ where $p(0)=r\omega^{r-1}\ne0$ by the
+binomial expansion. Hence $p(N)$ is invertible and $\ker(T^r-I)=\ker N$.
+
+The nonzero points on the kernel line form the directed triangle
+$1,\omega,\omega^2$. Change the spoke $(0,\omega)$ from $\omega$ to $*$ and set
+\[
+  (1,\omega)\mapsto\omega,\qquad
+  (\omega,\omega^2)\mapsto0,\qquad
+  (\omega^2,1)\mapsto * .
+\]
+At $0,1,\omega,\omega^2$ the vertex colours are $0,\omega^2,1,\omega$,
+respectively. The two retained spokes have labels $1,\omega^2$, so these
+assignments are proper. Every edge crossing the kernel line keeps its label
+outside the line, and every exterior conflict orbit uses the alternating repair.
+The triangle obstruction proves that at least one additional edge must change
+with this $f$ fixed.
+
+For $m=2t+3$ take the direct sum of the preceding map on $\mathbb F_4^t$
+and multiplication by $\xi$ on
+$\mathbb F_8=\mathbb F_2[X]/(X^3+X+1)$, where $\xi$ is the residue class of $X$. The cubic has no binary root, and $\xi$ and $1+\xi$ are nonzero.
+Let $C=(\ker N)\oplus\mathbb F_8$. For $t=0$ omit the first summand and take
+$C=\mathbb F_8$. Thus $|C|$ is 32 or 8. Every orbit outside $C$ has even
+period by projection to the first summand, so use the alternating repair there.
+
+Write $b_0=|C|$ and index its vertices by $0,\ldots,b_0-1$. Modulo the odd
+integer $b_0+1$, give vertex $i$ symbol $2i$ and edge $ij$ symbol $i+j$.
+The vertex symbols are distinct, as are the edge symbols at a vertex, and
+$i+j=2i$ would force $j=i$. Relabel the vertex symbols by their prescribed
+$f$-values, which permute $C$, and the unused symbol by $*$. Crossing edges
+keep seed labels outside $C$. Of the $\binom{b_0}{2}$ internal edges,
+$b_0-1$ already conflicted, one for each nonzero point of $C$. Hence at most
+$\binom{b_0}{2}-(b_0-1)\le\binom{32}{2}-31=465$ previously conflict-free edges change.
+\end{proof}
+
+\Needspace{8\baselineskip}
+\section*{Scope of the numerical verification}
+The companion program checks the scalar inequalities for the decomposition,
+the pilot reserve, the two erasure bounds, the sparse repair and the block
+permutations. It evaluates all sixteen strata in the bound on $V_*$.
+Comparisons use rational arithmetic. To enclose a logarithm or exponential
+at a rational input, the program rounds the input at 64 decimal digits and
+takes the two adjacent representable neighbours of that rounded value. It
+evaluates the increasing function at both endpoints with correctly rounded
+decimal arithmetic and widens the lower and upper results by one further
+representable value in the outward direction. For $r\ge1$ it computes
+Poisson tails using $1-e^{-y}\sum_{j=0}^{r-1}y^j/j!$, with the direction
+of rounding chosen for each inequality.
+
+The same program constructs the XOR total colourings in dimensions two
+through nine and checks every vertex and incident edge, including the
+retained seed edges. Proposition~\ref{prop:xor} proves the construction in
+every dimension. The graph decomposition, the probability and dependence
+estimates, and the existence of the colourings for arbitrary graph order
+are proved analytically. The positive margins in the scalar inequalities
+absorb the uniform error terms for sufficiently large $d$.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, posed the problem,
+directed the proof strategy, and take responsibility for the content of the
+paper. AI assistants (Codex and Antigravity) contributed to proof exploration,
+verification scripting, and manuscript drafting.
+
+\Needspace{14\baselineskip}
+\begin{thebibliography}{9}
+\bibitem{Beh} M. Behzad. \emph{Graphs and their chromatic numbers}.
+Ph.D. thesis, Michigan State University, 1965.
+\bibitem{HMR} H. Hind, M. Molloy and B. Reed.
+Total coloring with $\Delta+\operatorname{poly}(\log\Delta)$ colors.
+\emph{SIAM J. Comput.} \textbf{28} (1998), no.~3, 816--821.
+\doi{10.1137/S0097539795294578}.
+\bibitem{MR} M. Molloy and B. Reed. A bound on the total chromatic number.
+\emph{Combinatorica} \textbf{18} (1998), no.~2, 241--280.
+\doi{10.1007/PL00009820}.
+\bibitem{PW} Q. Peng and P. Wu.
+\emph{Total coloring of graphs of large maximum degree with $\Delta+93$ colors}.
+Preprint, Zenodo, version 1.0.0, 2026. \doi{10.5281/zenodo.24966690}.
+\bibitem{Viz} V. G. Vizing. Some unsolved problems in graph theory.
+\emph{Russian Math. Surveys} \textbf{23} (1968), no.~6, 125--141.
+\doi{10.1070/RM1968v023n06ABEH001252}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,16 @@
+{
+  "title": "Total colouring of graphs of large maximum degree with twelve extra colours",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-08",
+  "version": "2.0.0",
+  "creators": [
+    {"name": "Peng, Qian", "orcid": "0009-0009-2486-2485"},
+    {"name": "Wu, Peiwei", "orcid": "0009-0008-3096-1669"}
+  ],
+  "description": "Every finite simple graph of sufficiently large maximum degree Δ admits a total colouring with Δ + 12 colours, improving the earlier offset of 93. For Class 1 graphs, Δ + 11 colours suffice. For every prescribed proper edge colouring from a palette of Δ + 1 colours, there is a proper vertex colouring from the same palette in which at most ten neighbours of any vertex take the colour of their edge to it. Colouring the sparse vertices first gives a single asymptotic Poisson upper-tail estimate across all provisional rounds. The dense block permutations then respect the remaining allowance at each vertex. On the clique of order 2<sup>m</sup>, m ≥ 2, an explicit vertex assignment permits an optimal repair of the XOR edge colouring with Δ + 2 colours. Beyond the 2<sup>m</sup> − 1 initial conflict edges, exactly one previously conflict-free edge must change for the given assignment in even dimension. In odd dimension at most 465 previously conflict-free edges change, all within a subspace of at most 32 vertices.",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "keywords": ["total colouring", "maximum degree", "probabilistic method", "random permutations"]
+}
